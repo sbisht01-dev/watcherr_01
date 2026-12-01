@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useLenis } from "lenis/react";
 import { site } from "@/lib/site";
 import TornEdge from "@/components/paper/TornEdge";
+import CopyEmail from "@/components/CopyEmail";
 
 const navLinks = [
     { name: "Works", href: "/#work" },
@@ -140,11 +141,17 @@ export default function Navbar() {
                         </Link>
                     ))}
                 </nav>
-                <div className="mt-auto flex flex-col gap-5">
-                    <a href={mail} className="btn-stamp w-fit text-base" onClick={closeMenu}>
-                        Connect — {site.email}
+                <div className="mt-auto flex flex-col items-start gap-4">
+                    <a href={mail} className="btn-stamp text-base" onClick={closeMenu}>
+                        Email me
+                        <svg width="12" height="12" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                            <path d="M3 12 12 3M5 3h7v7" />
+                        </svg>
                     </a>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-soft">Available for freelance projects 2026</p>
+                    <CopyEmail tone="light" />
+                    <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-soft">
+                        {site.availability.label} · {site.availability.window}
+                    </p>
                 </div>
             </div>
         </>

@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import PaperScene from "@/components/hero/PaperScene";
 import { CurlyArrow, Scribble, Sparkle } from "@/components/paper/Doodles";
+import { site, yearsOfExperience } from "@/lib/site";
 
 const swatches = [
     { name: "Peach", hex: "#FFC9AF", v: "var(--color-peach)" },
@@ -32,8 +33,8 @@ export default function Hero() {
             <div className="relative z-10 mx-auto w-full max-w-7xl">
                 <div className="max-w-3xl">
                     <p className="kicker enter" data-plain="" style={d(0.05)}>
-                        <span className="pulse-dot inline-block h-2 w-2 rounded-full bg-[#2ea05a]" />
-                        Ghaziabad, IN — Available for Projects
+                        {site.availability.open && <span className="pulse-dot inline-block h-2 w-2 rounded-full bg-[#2ea05a]" />}
+                        Ghaziabad, IN{site.availability.open && " — Available for Projects"}
                     </p>
 
                     <div className="relative mt-8 w-fit">
@@ -93,7 +94,8 @@ export default function Hero() {
                                 style={{ "--tape": "var(--color-mint)", "--tape-w": "64px", "--tape-h": "20px" } as CSSProperties}
                             />
                             <span className="font-display text-4xl font-semibold leading-none md:text-5xl">
-                                02<span className="text-tomato">+</span>
+                                {String(yearsOfExperience()).padStart(2, "0")}
+                                <span className="text-tomato">+</span>
                             </span>
                             <span className="font-mono text-[11px] font-semibold uppercase leading-snug tracking-[0.14em] text-ink-soft">
                                 Years of Professional

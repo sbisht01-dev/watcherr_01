@@ -8,13 +8,22 @@
  * Set CHROME_PATH if Chrome isn't on your PATH.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { projectsData } from "../constants/projects.ts";
 
 const OUT = resolve(import.meta.dirname, "../public/og");
+const CONTENT = resolve(import.meta.dirname, "../content/projects");
+
+// Every project file in content/projects (skips the template, types and index)
+type ProjectFile = { slug: string; title: string; summary: string; draft?: boolean };
+const projects: ProjectFile[] = [];
+for (const file of readdirSync(CONTENT).sort()) {
+    if (!file.endsWith(".ts") || file.startsWith("_") || ["types.ts", "index.ts"].includes(file)) continue;
+    const mod = await import(pathToFileURL(join(CONTENT, file)).href);
+    if (!mod.default?.draft) projects.push(mod.default);
+}
 const candidates = [process.env.CHROME_PATH, "google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].filter(Boolean) as string[];
 
@@ -87,11 +96,11 @@ const cards = [
         subtitle: "UI/UX Designer — interfaces, product redesigns & design systems.",
         note: "hello! ↓",
     },
-    ...Object.entries(projectsData).map(([slug, p]) => ({
-        file: `work-${slug}.png`,
+    ...projects.map((p) => ({
+        file: `work-${p.slug}.png`,
         eyebrow: "Case study · Saurabh Bisht",
         title: p.title,
-        subtitle: p.excerpt.length > 120 ? `${p.excerpt.slice(0, 117).trimEnd()}…` : p.excerpt,
+        subtitle: p.summary.length > 120 ? `${p.summary.slice(0, 117).trimEnd()}…` : p.summary,
         note: "selected work",
     })),
 ];

@@ -19,7 +19,7 @@ export function personSchema() {
         "@id": personId,
         name: site.name,
         url: siteUrl,
-        image: absoluteUrl("/icon.png"),
+        image: absoluteUrl("/icons/icon-512.png"),
         email: `mailto:${site.email}`,
         jobTitle: site.jobTitle,
         worksFor: { "@type": "Organization", name: site.company },

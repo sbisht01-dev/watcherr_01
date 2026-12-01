@@ -2,6 +2,7 @@ import type { CSSProperties, JSX } from "react";
 import { site } from "@/lib/site";
 import TornEdge from "@/components/paper/TornEdge";
 import { Envelope, PaperPlane, Scribble } from "@/components/paper/Doodles";
+import CopyEmail from "@/components/CopyEmail";
 
 const GithubIcon = () => (
     <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -43,15 +44,21 @@ export default function Footer() {
             <div className="mx-auto max-w-7xl">
                 {/* Call to action */}
                 <div className="flex flex-col items-start justify-between gap-16 md:flex-row md:items-end">
-                    <h2 data-reveal className="max-w-3xl font-display text-[clamp(3.25rem,9vw,8rem)] font-semibold leading-[0.88] tracking-[-0.04em]">
-                        Have a{" "}
-                        <span className="relative inline-block italic text-peach">
-                            Vision?
-                            <Scribble className="draw absolute -bottom-1 left-0 h-3 w-full text-tomato" strokeWidth={4} />
-                        </span>
-                        <br />
-                        Let&apos;s Build It.
-                    </h2>
+                    <div data-reveal className="max-w-3xl">
+                        <h2 className="font-display text-[clamp(3.25rem,9vw,8rem)] font-semibold leading-[0.88] tracking-[-0.04em]">
+                            Have a{" "}
+                            <span className="relative inline-block italic text-peach">
+                                Vision?
+                                <Scribble className="draw absolute -bottom-1 left-0 h-3 w-full text-tomato" strokeWidth={4} />
+                            </span>
+                            <br />
+                            Let&apos;s Build It.
+                        </h2>
+                        <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-3">
+                            <span className="font-hand text-2xl text-paper/70">or copy my email →</span>
+                            <CopyEmail tone="dark" />
+                        </div>
+                    </div>
 
                     <div data-reveal="drop" style={{ "--d": "0.15s" } as CSSProperties}>
                         <a
@@ -111,10 +118,13 @@ export default function Footer() {
                     <div>
                         <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-paper/65">Availability</p>
                         <p className="mt-7 flex items-center gap-3 text-base">
-                            <span className="pulse-dot inline-block h-2.5 w-2.5 rounded-full bg-[#3fbf6e]" aria-hidden="true" />
-                            Open for freelance projects
+                            <span
+                                className={`inline-block h-2.5 w-2.5 rounded-full ${site.availability.open ? "pulse-dot bg-[#3fbf6e]" : "bg-paper/40"}`}
+                                aria-hidden="true"
+                            />
+                            {site.availability.label}
                         </p>
-                        <p className="mt-2 font-mono text-xs uppercase tracking-widest text-paper/65">Q2 - 2026</p>
+                        <p className="mt-2 font-mono text-xs uppercase tracking-widest text-paper/65">{site.availability.window}</p>
                     </div>
 
                     <div>
@@ -129,7 +139,7 @@ export default function Footer() {
 
                 {/* Legal */}
                 <div className="mt-20 flex flex-col items-center justify-between gap-3 border-t border-paper/10 pt-8 font-mono text-[10px] uppercase tracking-[0.3em] text-paper/55 md:flex-row">
-                    <p>© {currentYear} STUDIO. ALL RIGHTS RESERVED.</p>
+                    <p>© {currentYear} {site.name}. All rights reserved.</p>
                     <p className="flex items-center gap-2">
                         Built with
                         <span className="font-hand text-lg normal-case tracking-normal text-peach">Next.js &amp; Three.js</span>

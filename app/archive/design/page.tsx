@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import PaperImage from "@/components/paper/PaperImage";
 import Link from "next/link";
-import { vaultProjects } from "@/constants/projects";
+import { vaultProjects } from "@/content/projects";
+import { yearsOfExperience } from "@/lib/site";
 import { pageMetadata } from "@/lib/metadata";
 import { Scribble } from "@/components/paper/Doodles";
 
@@ -28,19 +29,19 @@ export default function UIVault() {
                         </span>
                     </h1>
                     <p className="enter mt-8 max-w-xl text-lg leading-relaxed text-ink-soft md:text-xl" style={{ "--d": "0.2s" } as CSSProperties}>
-                        A curated archive of interface experiments, design systems, and technical prototypes from 3+ years of practice.
+                        A curated archive of interface experiments, design systems, and technical prototypes from {yearsOfExperience()}+ years of practice.
                     </p>
                 </header>
 
                 <ul className="grid grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
                     {vaultProjects.map((project, i) => (
-                        <li key={project.id} data-reveal="drop" style={{ "--d": `${(i % 3) * 0.1}s` } as CSSProperties}>
+                        <li key={project.slug} data-reveal="drop" style={{ "--d": `${(i % 3) * 0.1}s` } as CSSProperties}>
                             <Link href={`/work/${project.slug}`} className="print group pb-5" style={{ "--tilt": tilts[i % tilts.length] } as CSSProperties}>
                                 <span aria-hidden="true" className="tape -top-3 left-1/2 -translate-x-1/2 -rotate-2" data-pattern="dots" style={{ "--tape": tapes[i % tapes.length] } as CSSProperties} />
                                 <div className="relative aspect-square overflow-hidden bg-paper-deep">
                                     <PaperImage
-                                        src={project.img}
-                                        alt={`${project.title} — ${project.category}`}
+                                        src={(project.thumbnail?.src ? project.thumbnail : project.cover).src}
+                                        alt={(project.thumbnail?.src ? project.thumbnail : project.cover).alt || `${project.title} — ${project.category}`}
                                         fill
                                         sizes="(min-width: 1024px) 400px, (min-width: 768px) 46vw, 92vw"
                                         className="object-cover transition-[scale] duration-700 ease-paper group-hover:scale-[1.04]"

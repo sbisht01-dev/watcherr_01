@@ -29,6 +29,23 @@ export const site = {
     ],
     skills: ["UI/UX Design", "Figma", "Blender", "React.js", "Next.js", "Design Systems", "Product Redesign"],
     themeColor: "#F4EEE2",
-} as const;
+
+    /** Shown in the hero, footer and mobile menu. Set open: false when you're booked. */
+    availability: {
+        open: true,
+        label: "Open for freelance projects",
+        window: "Q1 - 2027",
+    },
+
+    /** Start of your first professional role (Dimension Financial). Years of experience are counted from here. */
+    careerStart: "2024-03",
+};
+
+/** Whole years since careerStart — recalculated on every deploy, so "02+" becomes "03+" on its own. */
+export function yearsOfExperience(now = new Date()) {
+    const [y, m] = site.careerStart.split("-").map(Number);
+    const months = (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m);
+    return Math.max(1, Math.floor(months / 12));
+}
 
 export const absoluteUrl = (path = "/") => `${siteUrl}${path.startsWith("/") ? path : `/${path}`}`;
