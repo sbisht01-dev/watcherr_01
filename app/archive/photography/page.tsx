@@ -1,113 +1,30 @@
-"use client";
+import type { CSSProperties } from "react";
+import { photos } from "@/constants/content";
+import { pageMetadata } from "@/lib/metadata";
+import PhotoGallery from "./PhotoGallery";
 
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from "framer-motion";
-import { X, ZoomIn } from "lucide-react";
-
-// 1. DATA: Add your photo URLs here
-const photos = [
-    { id: 1, url: "/photography/20251216_135537.jpg", title: "Midnight Transit", loc: "Delhi" },
-    { id: 2, url: "/photography/IMG20251218193609.jpg", title: "Midnight Transit", loc: "Delhi" },
-    { id: 3, url: "photography/20251215_172729.heif", title: "Midnight Transit", loc: "Delhi" },
-];
+export const metadata = pageMetadata({
+    title: "Visual Logs — Photography",
+    description: "Visual Logs: cinematic perspectives and geometric studies through the lens of Saurabh Bisht.",
+    path: "/archive/photography",
+});
 
 export default function PhotographyLibrary() {
-    const [selectedId, setSelectedId] = useState<string | null>(null);
-    const selectedPhoto = photos.find(p => p.id.toString() === selectedId);
-
     return (
-        <main className="min-h-screen bg-brand-black pt-32 pb-20 px-6 md:px-12">
+        <main className="px-5 pb-32 pt-36 md:px-10 md:pt-44">
+            <div className="mx-auto max-w-7xl">
+                <header className="mb-20 text-center">
+                    <p className="kicker enter" data-plain="">Visual Journal</p>
+                    <h1 className="enter-settle mt-5 font-display text-[clamp(3.5rem,11vw,9rem)] font-semibold leading-[0.9] tracking-[-0.04em]">
+                        Visual <span className="italic text-tomato">Logs.</span>
+                    </h1>
+                    <p className="enter mt-6 font-hand text-3xl text-ink-soft" style={{ "--d": "0.2s" } as CSSProperties}>
+                        tap a print to look closer
+                    </p>
+                </header>
 
-            {/* Header: Cinematic Title */}
-            <div className="max-w-7xl mx-auto mb-20 text-center">
-                <motion.span
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                    className="text-brand-red font-mono text-[10px] uppercase tracking-[0.5em] mb-4 block"
-                >
-                    Visual Journal
-                </motion.span>
-                <h1 className="font-heading text-6xl md:text-[8vw] uppercase italic leading-none text-white tracking-tighter">
-                    Visual <span className="text-brand-red not-italic">Logs.</span>
-                </h1>
+                <PhotoGallery photos={photos} />
             </div>
-
-            {/* 2. THE MASONRY LIBRARY GRID */}
-            <div className="max-w-7xl mx-auto columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
-                {photos.map((photo, i) => (
-                    <motion.div
-                        key={photo.id}
-                        layoutId={photo.id.toString()}
-                        onClick={() => setSelectedId(photo.id.toString())}
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        className="relative group cursor-none overflow-hidden bg-white/5 rounded-sm"
-                    >
-                        {/* Custom Viewfinder Cursor on Hover */}
-                        <div className="absolute inset-0 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                            <div className="w-12 h-12 border border-brand-red/50 flex items-center justify-center rounded-full bg-black/40 backdrop-blur-sm">
-                                <ZoomIn className="text-white w-5 h-5" />
-                            </div>
-                        </div>
-
-                        <motion.img
-                            src={photo.url}
-                            alt={photo.title}
-                            className="w-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700 ease-out"
-                        />
-
-                        {/* Metadata Overlay */}
-                        <div className="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-                            <p className="font-mono text-[9px] text-brand-red uppercase tracking-widest">{photo.loc}</p>
-                            <h3 className="text-white font-heading text-lg uppercase tracking-tight">{photo.title}</h3>
-                        </div>
-                    </motion.div>
-                ))}
-            </div>
-
-            {/* 3. THE LIGHTBOX (ZOOM VIEW) */}
-            <AnimatePresence>
-                {selectedId && (
-                    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 md:p-12">
-                        {/* Background Overlay */}
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            onClick={() => setSelectedId(null)}
-                            className="absolute inset-0 bg-black/95 backdrop-blur-md"
-                        />
-
-                        {/* Large Image Container */}
-                        <motion.div
-                            layoutId={selectedId}
-                            className="relative max-w-5xl w-full h-full flex flex-col items-center justify-center z-10"
-                        >
-                            <button
-                                onClick={() => setSelectedId(null)}
-                                className="absolute top-0 right-0 text-white/40 hover:text-white p-4 transition-colors"
-                            >
-                                <X size={32} />
-                            </button>
-
-                            <img
-                                src={selectedPhoto?.url}
-                                className="max-h-[80vh] object-contain shadow-2xl border border-white/5"
-                                alt="Selected"
-                            />
-
-                            <div className="mt-8 text-center">
-                                <h2 className="text-white font-heading text-3xl uppercase italic tracking-tighter">
-                                    {selectedPhoto?.title}
-                                </h2>
-                                <p className="text-brand-red font-mono text-xs uppercase tracking-widest mt-2">
-                                    Captured by Saurabh Bisht
-                                </p>
-                            </div>
-                        </motion.div>
-                    </div>
-                )}
-            </AnimatePresence>
         </main>
     );
 }

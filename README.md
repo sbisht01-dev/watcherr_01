@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Saurabh Bisht — Portfolio
 
-## Getting Started
+Next.js 16 (App Router) · Tailwind CSS v4 · three.js · Lenis.
 
-First, run the development server:
+A "paper studio" design: warm cream stock, pastel paper, torn edges, washi tape,
+and a lightweight three.js hero of floating paper scraps and paper planes.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where things live
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| What | File |
+| --- | --- |
+| Projects (featured, UI Vault, case-study text) | `constants/projects.ts` |
+| Services, skills, impact tiles, photos | `constants/content.ts` |
+| Career timeline | `constants/experience.ts` |
+| Name, email, socials, SEO defaults | `lib/site.ts` |
+| Colours, paper textures, tape/notebook/stamp styles | `app/globals.css` |
+| 3D paper scene | `components/hero/paperScene.ts` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Before deploying
 
-## Learn More
+- **Site URL** — set `NEXT_PUBLIC_SITE_URL` (e.g. `https://yourdomain.com`) in your host's
+  environment so canonical URLs, the sitemap and social cards use your real domain.
+  On Vercel it falls back to the production domain automatically.
+- **Social cards** — Open Graph images are pre-rendered PNGs in `public/og/`.
+  After adding or renaming a project, run `npm run og` (needs a local Chrome/Chromium;
+  set `CHROME_PATH` if it isn't on your PATH). Projects without a card fall back to the default one.
 
-To learn more about Next.js, take a look at the following resources:
+## Performance notes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Every route is statically generated; sections are server components, so content is
+  in the HTML for search engines and paints before any JavaScript runs.
+- three.js is loaded only after the page is idle, renders in 3 draw calls with procedural
+  textures (no image downloads), pauses when off-screen or the tab is hidden, lowers its
+  resolution on slow devices, and is skipped entirely with Data Saver on.
+- `prefers-reduced-motion` turns off scroll reveals and renders the 3D scene as a still frame.

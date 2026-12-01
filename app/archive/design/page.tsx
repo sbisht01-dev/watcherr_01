@@ -1,104 +1,64 @@
-"use client";
+import type { CSSProperties } from "react";
+import PaperImage from "@/components/paper/PaperImage";
+import Link from "next/link";
+import { vaultProjects } from "@/constants/projects";
+import { pageMetadata } from "@/lib/metadata";
+import { Scribble } from "@/components/paper/Doodles";
 
-import React from 'react';
-import { motion } from "framer-motion";
-import TransitionLink from "@/components/TransitionLink";
+export const metadata = pageMetadata({
+    title: "UI Vault",
+    description: "A curated archive of interface experiments, design systems, and technical prototypes by Saurabh Bisht.",
+    path: "/archive/design",
+});
 
-// 1. DATA: Add your "Vault" projects here. 
-// These slugs must match the folders/IDs in your dynamic [id] route.
-const vaultProjects = [
-    {
-        id: "v1",
-        slug: "glassmorphism-study",
-        title: "Glass UI Study",
-        year: "2024",
-        category: "Interface Exploration",
-        img: "https://images.unsplash.com/photo-1613909209472-7b0b23c15abc?q=80&w=1000",
-    },
-    {
-        id: "v2",
-        slug: "crypto-wallet-concept",
-        title: "Crypto Wallet",
-        year: "2025",
-        category: "Mobile Design",
-        img: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?q=80&w=1000",
-    },
-    {
-        id: "v3",
-        slug: "brutalist-web",
-        title: "Brutalist Web",
-        year: "2023",
-        category: "Web Concept",
-        img: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=1000",
-    },
-];
+const tilts = ["-2deg", "1.5deg", "-1deg"];
+const tapes = ["var(--color-mint)", "var(--color-blush)", "var(--color-butter)"];
 
 export default function UIVault() {
     return (
-        <main className="min-h-screen bg-brand-black pt-32 pb-24 px-6 md:px-12">
-            
-            {/* Header Section */}
-            <div className="max-w-7xl mx-auto mb-20 text-center md:text-left">
-                <motion.span 
-                    initial={{ opacity: 0 }} 
-                    animate={{ opacity: 1 }}
-                    className="text-brand-red font-mono text-[10px] uppercase tracking-[0.5em] mb-4 block"
-                >
-                    Design Lab
-                </motion.span>
-                <h1 className="font-heading text-6xl md:text-8xl uppercase italic leading-none text-white tracking-tighter">
-                    UI <span className="text-brand-red not-italic">Vault.</span>
-                </h1>
-                <p className="text-white/40 font-body text-lg mt-8 max-w-xl">
-                    A curated archive of interface experiments, design systems, and 
-                    technical prototypes from 3+ years of practice.
-                </p>
-            </div>
+        <main className="px-5 pb-32 pt-36 md:px-10 md:pt-44">
+            <div className="mx-auto max-w-7xl">
+                <header className="mb-20 max-w-3xl">
+                    <p className="kicker enter">Design Lab</p>
+                    <h1 className="enter-settle mt-5 font-display text-[clamp(3.5rem,10vw,8rem)] font-semibold leading-[0.9] tracking-[-0.04em]">
+                        UI{" "}
+                        <span className="relative inline-block italic text-tomato">
+                            Vault.
+                            <Scribble className="draw-now absolute -bottom-2 left-0 h-3 w-full text-tomato/70" strokeWidth={4} />
+                        </span>
+                    </h1>
+                    <p className="enter mt-8 max-w-xl text-lg leading-relaxed text-ink-soft md:text-xl" style={{ "--d": "0.2s" } as CSSProperties}>
+                        A curated archive of interface experiments, design systems, and technical prototypes from 3+ years of practice.
+                    </p>
+                </header>
 
-            {/* THE VAULT GRID */}
-            <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-1">
-                {vaultProjects.map((project, i) => (
-                    <TransitionLink 
-                        key={project.id} 
-                        href={`/work/${project.slug}`}
-                        className="group relative aspect-square overflow-hidden bg-brand-grey-900 border border-white/5"
-                    >
-                        {/* Project Image */}
-                        <motion.img 
-                            src={project.img} 
-                            alt={project.title}
-                            className="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-1000 ease-out"
-                        />
-
-                        {/* Hover Overlay */}
-                        <div className="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-between p-8">
-                            <div className="flex justify-between items-start">
-                                <span className="font-mono text-[10px] text-brand-red tracking-widest uppercase">
-                                    {project.year}
-                                </span>
-                                <div className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center group-hover:bg-brand-red group-hover:border-brand-red transition-colors duration-500">
-                                    <svg width="12" height="12" viewBox="0 0 15 15" fill="none" className="stroke-white">
-                                        <path d="M1 7.5H14M14 7.5L8 1.5M14 7.5L8 13.5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                    </svg>
+                <ul className="grid grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
+                    {vaultProjects.map((project, i) => (
+                        <li key={project.id} data-reveal="drop" style={{ "--d": `${(i % 3) * 0.1}s` } as CSSProperties}>
+                            <Link href={`/work/${project.slug}`} className="print group pb-5" style={{ "--tilt": tilts[i % tilts.length] } as CSSProperties}>
+                                <span aria-hidden="true" className="tape -top-3 left-1/2 -translate-x-1/2 -rotate-2" data-pattern="dots" style={{ "--tape": tapes[i % tapes.length] } as CSSProperties} />
+                                <div className="relative aspect-square overflow-hidden bg-paper-deep">
+                                    <PaperImage
+                                        src={project.img}
+                                        alt={`${project.title} — ${project.category}`}
+                                        fill
+                                        sizes="(min-width: 1024px) 400px, (min-width: 768px) 46vw, 92vw"
+                                        className="object-cover transition-[scale] duration-700 ease-paper group-hover:scale-[1.04]"
+                                    />
                                 </div>
-                            </div>
-
-                            <div>
-                                <p className="text-white/40 font-mono text-[8px] uppercase tracking-[0.3em] mb-2">
-                                    {project.category}
-                                </p>
-                                <h3 className="text-white font-heading text-3xl uppercase tracking-tighter italic">
-                                    {project.title}
-                                </h3>
-                            </div>
-                        </div>
-
-                        {/* Number Indicator (Top Left Always Visible) */}
-                        <div className="absolute top-6 left-6 font-mono text-[10px] text-white/20 group-hover:opacity-0 transition-opacity">
-                            #{ (i + 1).toString().padStart(2, '0') }
-                        </div>
-                    </TransitionLink>
-                ))}
+                                <div className="flex items-start justify-between gap-3 px-2 pt-4">
+                                    <div>
+                                        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute">
+                                            #{(i + 1).toString().padStart(2, "0")} · {project.category}
+                                        </p>
+                                        <h2 className="mt-1.5 font-display text-2xl font-semibold">{project.title}</h2>
+                                    </div>
+                                    <span className="font-hand text-2xl text-tomato-ink">{project.year}</span>
+                                </div>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </main>
     );

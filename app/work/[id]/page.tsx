@@ -1,217 +1,188 @@
-"use client";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import type { CSSProperties } from "react";
+import type { Metadata } from "next";
+import PaperImage from "@/components/paper/PaperImage";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import TornEdge from "@/components/paper/TornEdge";
+import { Scribble } from "@/components/paper/Doodles";
+import { JsonLd, breadcrumbSchema, personId } from "@/components/seo/JsonLd";
+import { getNextProject, getProject, projectSlugs } from "@/constants/projects";
+import { defaultOgImage, pageMetadata } from "@/lib/metadata";
+import { absoluteUrl, site } from "@/lib/site";
 
-import React from 'react';
-import { useParams } from 'next/navigation';
-import { motion } from "framer-motion";
-import Navbar from "@/components/navigation/Navbar";
-import Footer from "@/components/navigation/Footer";
-import { ExternalLink, ArrowLeft, Info, ArrowUpRight } from "lucide-react";
-import Link from 'next/link';
+type Props = { params: Promise<{ id: string }> };
 
-export const projectsData = {
-    // --- MAIN FEATURED WORKS ---
-    "geeom-securities": {
-        title: "GEEOM Securities",
-        cta: "View Live",
-        excerpt: "A high-vibrancy fintech platform bridging the gap between legacy wealth management and modern digital efficiency.",
-        liveLink: "https://geeom.vercel.app/",
-        fullStory: [
-            "The challenge was to modernize a 30-year-old financial legacy without losing the 'Trust' factor. I developed a design system that uses high-contrast typography and a vibrant color palette to make wealth management feel accessible to a new generation of investors.",
-            "I focused heavily on interactive utility by designing a custom SIP calculator. The goal was to translate complex CAGR mathematics into an effortless visual experience, allowing users to see their financial future through real-time reactive cards and sliders.",
-            "The site’s architecture is built on a clean 12-column grid. A standout feature is the 'GEEOM Philosophy' section, where I used vertical typography and structured layouts to create a rhythmic, 'Studio' feel that differentiates the brand from standard corporate competitors."
-        ],
-        mainImg: "/Projects/geeom.webp",
-    },
-    "chirpy": {
-        title: "Chirpy AI",
-        cta: "View Prototype",
-        excerpt: "A specialized AI chat agent designed to bridge the knowledge gap between pet owners, nature enthusiasts, and the animal kingdom.",
-        liveLink: "https://your-figma-proto-link.com",
-        fullStory: [
-            "Most AI assistants are generalists, but Chirpy was designed with a specific niche: the animal kingdom. Whether a user is curious about a bird in their backyard, an insect on a leaf, or a sudden change in their pet's behavior, Chirpy provides instant, expert-level insights through a conversational interface.",
-            "The design challenge was to make a tech-heavy AI feel 'organic.' I achieved this by using a fluid, line-art logo and a rounded design system that mimics the soft curves found in nature. By utilizing a 'Midnight and Ice' color palette, I balanced the reliability of a professional tool with the approachability of a friendly companion.",
-            "I focused heavily on the Chat UX, ensuring that long-form information about species or health tips is broken down into digestible, scannable cards. The end result is a mobile application that doesn't just answer questions, but encourages users to observe and connect more deeply with the living world around them."
-        ],
-        mainImg: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?q=80&w=2070",
-    },
-    "brand-system": {
-        title: "Brand System",
-        cta: "View Live",
-        excerpt: "A minimal visual identity and design system for a modern tech infrastructure startup.",
-        liveLink: "https://your-behance-link.com",
-        fullStory: [
-            "This project was an exercise in pure minimalism. The brand needed to communicate 'stability' and 'scalability' to enterprise clients. I started with a geometric grid in Illustrator to find the mathematical balance for the glyph.",
-            "Beyond the logo, I developed a Design System that bridges the gap between marketing and product. I defined a color palette inspired by industrial brutalism—using deep blacks, pure whites, and a high-energy 'International Red' as the primary accent.",
-            "I also created 3D brand symbols in Blender to be used as hero backgrounds. By rendering these with soft studio lighting, the brand gained a level of sophistication that traditional 2D graphics couldn't achieve."
-        ],
-        mainImg: "https://images.unsplash.com/photo-1586717791821-3f44a563eb4c?q=80&w=2070",
-    },
-    "ecommerce-web": {
-        title: "E-Commerce Web",
-        cta: "View Live",
-        excerpt: "An end-to-end e-commerce solution with a focus on administrative efficiency and conversion.",
-        liveLink: "https://your-ecommerce-site.com",
-        fullStory: [
-            "Designing an e-commerce platform isn't just about the storefront; it's about the Admin Panel. I designed a dual-interface system where the buyer gets a minimalist shop and the seller gets a powerful data-tracking suite.",
-            "The UI was designed in Figma with a focus on product photography. I used a 'borderless' layout to let the products breathe, while the backend was built with React to handle complex state management for the cart and inventory.",
-            "For the final polish, I implemented 'Lottie' animations for the checkout process to reduce 'cart abandonment.' These small motion cues guide the user through payment steps, making a complex process feel effortless."
-        ],
-        mainImg: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=2070",
-    },
+const sheetColors = ["var(--color-sky)", "var(--color-peach)", "var(--color-lilac)", "var(--color-mint)", "var(--color-butter)", "var(--color-blush)"];
 
-    // --- UI VAULT ARCHIVE PROJECTS ---
-    "glassmorphism-study": {
-        title: "Glass UI Study",
-        cta: "View Case",
-        excerpt: "Exploring the limits of transparency, blur, and lighting in modern interface design.",
-        liveLink: "#",
-        fullStory: [
-            "This was a technical exploration into 'The Frosted Look'. I wanted to see how far backdrop-filters could be pushed without sacrificing accessibility or performance in a browser environment.",
-            "Using Figma's advanced layer styles, I developed a system where contrast is maintained through subtle inner borders rather than heavy drop shadows. This creates a much 'cleaner' glass effect that feels like physical hardware.",
-            "I eventually translated these styles into Tailwind CSS, creating a custom utility class library for high-end SaaS applications that need a futuristic, layered aesthetic."
-        ],
-        mainImg: "https://images.unsplash.com/photo-1613909209472-7b0b23c15abc?q=80&w=1000",
-    },
-    "crypto-wallet-concept": {
-        title: "Crypto Wallet",
-        cta: "View Concept",
-        excerpt: "A mobile-first approach to digital asset management focusing on security through visual trust.",
-        liveLink: "#",
-        fullStory: [
-            "Crypto interfaces are notoriously complex. For this vault entry, I focused on 'The Onboarding Loop'—making the seed phrase backup process feel less like a chore and more like a high-security ceremony.",
-            "The UI uses a dark-brutalist theme, utilizing high-contrast typography (Inter and Bricolage) to make transaction data readable at a glance. I used a 4px grid to ensure every element was mathematically aligned.",
-            "I integrated custom 3D coin renders created in Blender to give the portfolio view a premium, tangible feel. The result is a wallet that feels like a physical bank vault in your pocket."
-        ],
-        mainImg: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?q=80&w=1000",
-    },
-    "brutalist-web": {
-        title: "Brutalist Web",
-        category: "Web Concept",
-        cta: "View Layout",
-        excerpt: "Breaking the 'boring' web layout rules with oversized type and raw layouts.",
-        liveLink: "#",
-        fullStory: [
-            "This project is a rebellion against standard 'corporate' layouts. I experimented with extreme typography scales and raw, unpolished borders to create a 'Director's Cut' web experience.",
-            "The design relies heavily on horizontal scrolling and fixed background images to create a layered parallax effect. I utilized Framer Motion to stagger the appearance of each section, making the raw layout feel intentional and smooth.",
-            "By removing all unnecessary gradients and shadows, the focus remains purely on content and structure—a true study in 'Information Architecture' over 'Decoration'."
-        ],
-        mainImg: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=1000",
-    }
-};
-export default function ProjectPage() {
-    const params = useParams();
-    const id = params.id as string;
-    const data = projectsData[id as keyof typeof projectsData];
+export const dynamicParams = false;
 
-    if (!data) return <div className="bg-black h-screen text-white flex items-center justify-center font-heading">Project Not Found</div>;
-    const getNextProject = (currentId: string) => {
-        const keys = Object.keys(projectsData);
-        const currentIndex = keys.indexOf(currentId);
-        const nextIndex = (currentIndex + 1) % keys.length;
-        return { slug: keys[nextIndex], ...projectsData[keys[nextIndex] as keyof typeof projectsData] };
+export function generateStaticParams() {
+    return projectSlugs.map((id) => ({ id }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { id } = await params;
+    const project = getProject(id);
+    if (!project) return {};
+    // Per-project social card from `npm run og`; falls back to the site card if not generated yet
+    const card = `/og/work-${id}.png`;
+    const image = existsSync(join(process.cwd(), "public", card))
+        ? { url: card, alt: `${project.title} — case study by ${site.name}`, width: 1200, height: 630 }
+        : defaultOgImage;
+    return pageMetadata({ title: project.title, description: project.excerpt, path: `/work/${id}`, type: "article", image });
+}
+
+export default async function ProjectPage({ params }: Props) {
+    const { id } = await params;
+    const data = getProject(id);
+    if (!data) notFound();
+
+    const next = getNextProject(id);
+    const index = projectSlugs.indexOf(id);
+    const sheet = sheetColors[index % sheetColors.length];
+    const hasLink = data.liveLink && data.liveLink !== "#";
+
+    const schema = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "CreativeWork",
+                "@id": `${absoluteUrl(`/work/${id}`)}#work`,
+                name: data.title,
+                headline: data.title,
+                description: data.excerpt,
+                text: data.fullStory.join("\n\n"),
+                url: absoluteUrl(`/work/${id}`),
+                image: data.mainImg.startsWith("http") ? data.mainImg : absoluteUrl(data.mainImg),
+                author: { "@id": personId },
+                creator: { "@id": personId },
+                ...(hasLink ? { sameAs: data.liveLink } : null),
+            },
+            breadcrumbSchema([
+                { name: "Home", path: "/" },
+                { name: "Selected Works", path: "/#work" },
+                { name: data.title, path: `/work/${id}` },
+            ]),
+        ],
     };
-    const nextProject = getNextProject(id);
+
     return (
-        <main className="bg-brand-black">
-            <Navbar />
+        <main>
+            <JsonLd data={schema} />
 
-            {/* SECTION 1: BLACK (THE HOOK) */}
-            <header className="pt-40 pb-24 px-6 md:px-12 text-white">
-                <div className="max-w-7xl mx-auto">
-                    <Link href="/#work" className="group flex items-center gap-2 text-white/30 hover:text-brand-red transition-colors mb-12">
-                        <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
-                        <span className="font-mono text-[9px] uppercase tracking-[0.4em]">Gallery</span>
-                    </Link>
+            {/* The hook */}
+            <header className="px-5 pb-20 pt-36 md:px-10 md:pt-44">
+                <div className="mx-auto max-w-7xl">
+                    <nav aria-label="Breadcrumb">
+                        <Link href="/#work" className="group inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.25em] text-ink-soft hover:text-tomato-ink">
+                            <svg width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="transition-transform group-hover:-translate-x-1">
+                                <path d="M14 7.5H1M1 7.5l6-6M1 7.5l6 6" />
+                            </svg>
+                            Gallery
+                        </Link>
+                    </nav>
 
-                    <motion.h1
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="font-heading text-6xl md:text-8xl lg:text-9xl uppercase tracking-tighter leading-[0.85] mb-8"
-                    >
-                        {data.title}<span className="text-brand-red">.</span>
-                    </motion.h1>
-
-                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 border-t border-white/10 pt-10">
-                        <p className="text-white/60 text-lg md:text-xl max-w-xl font-body leading-relaxed">
-                            {data.excerpt}
+                    <h1 className="enter-settle mt-10 font-display text-[clamp(3.25rem,11vw,9.5rem)] font-semibold leading-[0.88] tracking-[-0.04em]">
+                        {data.title}
+                        <span className="text-tomato">.</span>
+                    </h1>
+                    {data.category && (
+                        <p className="label-tape enter mt-6 text-sm" style={{ "--d": "0.2s", "--tilt": "-1.5deg" } as CSSProperties}>
+                            {data.category}
                         </p>
-                        <motion.a
-                            href={data.liveLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="flex items-center gap-4 bg-brand-red text-white px-8 py-4 rounded-full font-heading text-xs uppercase tracking-[0.2em] hover:bg-white hover:text-black transition-all duration-500 shadow-xl shadow-brand-red/20"
-                        >
-                            {/* This now pulls from your projectsData */}
-                            {data.cta || "View Live"}
-                            <ExternalLink size={14} />
-                        </motion.a>
+                    )}
+
+                    <div className="enter mt-12 flex flex-col items-start justify-between gap-10 border-t border-dashed border-ink/25 pt-10 md:flex-row md:items-center" style={{ "--d": "0.25s" } as CSSProperties}>
+                        <p className="max-w-2xl text-xl leading-relaxed text-ink-soft md:text-2xl">{data.excerpt}</p>
+                        {hasLink ? (
+                            <a href={data.liveLink} target="_blank" rel="noopener noreferrer" className="btn-ink shrink-0">
+                                {data.cta || "View Live"}
+                                <span className="btn-dot" aria-hidden="true">
+                                    <svg width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                                        <path d="M3 12 12 3M5 3h7v7" />
+                                    </svg>
+                                </span>
+                                <span className="sr-only">(opens in a new tab)</span>
+                            </a>
+                        ) : (
+                            <p className="shrink-0 font-hand text-3xl text-tomato-ink -rotate-2">{data.cta} — coming soon</p>
+                        )}
                     </div>
                 </div>
             </header>
 
-            {/* SECTION 2: WHITE (THE REVEAL + THE DEEP DIVE) */}
-            <section className="bg-brand-white py-32 px-6 md:px-12">
-                <div className="max-w-7xl mx-auto">
-                    <div className="max-w-7xl mx-auto text-center mb-16">
-                        <span className="text-brand-red font-mono text-[10px] uppercase tracking-[0.4em] mb-4 block">Visual Interface</span>
-                        <h2 className="text-brand-black font-heading text-4xl md:text-6xl uppercase tracking-tighter">The Reveal<span className="text-brand-red italic">.</span></h2>
+            {/* The reveal */}
+            <section aria-labelledby="reveal-title" className="sheet px-5 pb-28 pt-24 md:px-10" style={{ "--sheet": sheet } as CSSProperties}>
+                <TornEdge side="top" seed={40 + index} />
+                <div className="mx-auto max-w-6xl">
+                    <div data-reveal className="mb-14 text-center">
+                        <p className="kicker" data-plain="">Visual Interface</p>
+                        <h2 id="reveal-title" className="mt-4 font-display text-[clamp(2.5rem,6vw,4.5rem)] font-semibold">
+                            The Reveal<span className="italic text-tomato">.</span>
+                        </h2>
                     </div>
-                    {/* THE MAIN UI IMAGE */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 40 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        className="rounded-[2.5rem] overflow-hidden shadow-3xl shadow-black/20 mb-24 border border-black/5"
-                    >
-                        <img src={data.mainImg} alt="Visual Interface" className="w-full h-auto" />
-                    </motion.div>
+                    <figure className="print mx-auto pb-4" style={{ "--tilt": "-0.5deg" } as CSSProperties}>
+                        <span aria-hidden="true" className="tape -left-3 -top-2 -rotate-[32deg] md:-left-6" data-pattern="stripes" style={{ "--tape": "var(--color-butter)" } as CSSProperties} />
+                        <span aria-hidden="true" className="tape -right-3 -top-2 rotate-[32deg] md:-right-6" style={{ "--tape": "var(--color-blush)" } as CSSProperties} />
+                        <PaperImage
+                            src={data.mainImg}
+                            alt={`${data.title} — interface preview`}
+                            width={1600}
+                            height={1000}
+                            sizes="(min-width: 1152px) 1132px, 96vw"
+                            fetchPriority="high"
+                            className="h-auto w-full bg-paper-deep"
+                        />
+                        <figcaption className="px-2 pt-4 font-hand text-2xl text-ink-soft">{data.title}</figcaption>
+                    </figure>
+                </div>
+            </section>
 
-                    {/* THE LONG FORM DESCRIPTION (BELOW THE IMAGE) */}
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pt-12">
-                        <div className="lg:col-span-4">
-                            <div className="sticky top-32 flex items-center gap-4">
-                                <div className="w-10 h-[1px] bg-brand-red" />
-                                <h3 className="font-heading text-2xl uppercase tracking-tighter text-brand-black">
-                                    Project <span className="text-brand-red italic">Insight</span>
-                                </h3>
-                            </div>
+            {/* The deep dive */}
+            <section aria-labelledby="insight-title" className="px-5 py-28 md:px-10 md:py-36">
+                <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 lg:grid-cols-12">
+                    <div className="lg:col-span-4">
+                        <div data-reveal className="lg:sticky lg:top-32">
+                            <p className="kicker">Case notes</p>
+                            <h2 id="insight-title" className="mt-5 font-display text-4xl font-semibold md:text-5xl">
+                                Project{" "}
+                                <span className="relative inline-block italic text-tomato-ink">
+                                    Insight
+                                    <Scribble className="draw absolute -bottom-1 left-0 h-2.5 w-full text-tomato/70" strokeWidth={4} />
+                                </span>
+                            </h2>
                         </div>
-
-                        <div className="lg:col-span-8 space-y-12">
-                            {data.fullStory?.map((para, i) => (
-                                <motion.p
-                                    key={i}
-                                    initial={{ opacity: 0, y: 20 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true }}
-                                    transition={{ delay: i * 0.1 }}
-                                    className="text-brand-black/70 text-xl md:text-2xl font-body leading-relaxed max-w-3xl"
-                                >
+                    </div>
+                    <div data-reveal className="lg:col-span-8">
+                        <div className="notebook text-lg text-ink-soft md:text-xl md:[--line:2.25rem]" style={{ rotate: "0.4deg" } as CSSProperties}>
+                            {data.fullStory.map((para, i) => (
+                                <p key={i} className={i ? "mt-[var(--line)]" : undefined}>
                                     {para}
-                                </motion.p>
+                                </p>
                             ))}
                         </div>
                     </div>
                 </div>
             </section>
-            <section className="py-24 bg-brand-black border-t border-white/5">
-                <Link href={`/work/${nextProject.slug}`} className="group block px-6 md:px-12 max-w-7xl mx-auto">
-                    <div className="flex flex-col items-center text-center">
-                        <span className="text-brand-red font-mono text-[10px] uppercase tracking-[0.4em] mb-6 block group-hover:scale-110 transition-transform">
-                            Next Project
-                        </span>
-                        <h2 className="font-heading text-5xl md:text-8xl lg:text-9xl uppercase tracking-tighter leading-none text-white/20 group-hover:text-white transition-all duration-700">
-                            {nextProject.title}<span className="text-brand-red">.</span>
-                        </h2>
-                        <div className="mt-12 w-20 h-20 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-brand-red group-hover:border-brand-red transition-all duration-500">
-                            <ArrowUpRight size={32} className="text-white group-hover:rotate-45 transition-transform" />
-                        </div>
-                    </div>
+
+            {/* Next project */}
+            <nav aria-label="Next project" className="sheet px-5 md:px-10" style={{ "--sheet": "var(--color-paper-deep)" } as CSSProperties}>
+                <TornEdge side="top" seed={60 + index} />
+                <Link href={`/work/${next.slug}`} className="group mx-auto flex max-w-7xl flex-col items-center py-28 text-center md:py-36">
+                    <span className="font-hand text-3xl text-tomato-ink -rotate-2">Next Project →</span>
+                    <span className="mt-6 font-display text-[clamp(3rem,10vw,8.5rem)] font-semibold leading-none tracking-[-0.04em] text-ink/30 transition-colors duration-700 group-hover:text-ink">
+                        {next.title}
+                        <span className="text-tomato">.</span>
+                    </span>
+                    <span aria-hidden="true" className="mt-12 grid h-20 w-20 place-items-center rounded-full border-2 border-ink transition-[background-color,color,rotate] duration-500 ease-spring group-hover:rotate-45 group-hover:bg-ink group-hover:text-card">
+                        <svg width="28" height="28" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                            <path d="M3 12 12 3M5 3h7v7" />
+                        </svg>
+                    </span>
                 </Link>
-            </section>
-            <Footer />
+            </nav>
         </main>
     );
 }

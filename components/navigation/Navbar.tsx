@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import TransitionLink from "../TransitionLink";
-import { Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useLenis } from "lenis/react";
+import { site } from "@/lib/site";
+import TornEdge from "@/components/paper/TornEdge";
 
 const navLinks = [
     { name: "Works", href: "/#work" },
@@ -13,164 +14,139 @@ const navLinks = [
     { name: "Archive", href: "/archive" },
 ];
 
+const mail = `mailto:${site.email}?subject=Project%20Inquiry`;
+
+function LogoStamp() {
+    return (
+        <span className="relative grid h-11 w-11 place-items-center rounded-full border-2 border-ink bg-card transition-[rotate] duration-700 ease-spring group-hover:-rotate-12">
+            <span className="font-display text-[1.45rem] font-bold leading-none">S</span>
+            <span className="absolute bottom-[7px] right-[7px] h-2 w-2 rounded-full bg-tomato" />
+        </span>
+    );
+}
+
 export default function Navbar() {
-    const [isOpen, setIsOpen] = useState(false);
+    const pathname = usePathname();
+    const [open, setOpen] = useState(false);
+    const [hidden, setHidden] = useState(false);
     const [scrolled, setScrolled] = useState(false);
 
-    // Effect to handle scroll state for a cleaner "Dock" look
+    const lenis = useLenis(({ scroll, direction }) => {
+        setScrolled(scroll > 24);
+        setHidden(scroll > 320 && direction === 1);
+    });
+
+    // Lock scrolling while the menu sheet is open; close it with Escape
     useEffect(() => {
-        const handleScroll = () => setScrolled(window.scrollY > 50);
-        window.addEventListener("scroll", handleScroll);
-        return () => window.removeEventListener("scroll", handleScroll);
-    }, []);
+        if (!open) return;
+        lenis?.stop();
+        const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+        window.addEventListener("keydown", onKey);
+        return () => {
+            window.removeEventListener("keydown", onKey);
+            lenis?.start();
+        };
+    }, [open, lenis]);
+
+    const closeMenu = () => {
+        lenis?.start();
+        setOpen(false);
+    };
+
+    const isActive = (href: string) => !href.includes("#") && pathname.startsWith(href);
 
     return (
-        <motion.header
-            initial={{ y: -100 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            /* THE BLUR LOGIC:
-               - We use bg-black/20 for a subtle dark tint
-               - backdrop-blur-xl creates the frosted glass look
-               - border-b border-white/5 adds a sharp "Apple-style" edge
-            */
-            className={`fixed top-0 left-0 w-full z-[100] flex justify-between items-center px-6 py-4 md:px-12 transition-all duration-500
-                ${scrolled ? 'bg-black/40 backdrop-blur-xl border-b border-white/5 py-4' : 'bg-transparent py-8'}
-            `}
-        >
-            {/* 1. BRAND LOGO */}
-            <TransitionLink href="/" className="group flex items-center gap-3">
-                <div className="relative w-10 h-10 flex items-center justify-center">
-                    {/* The Outer Circle */}
-                    <div className="absolute inset-0 border-2 border-white rounded-full group-hover:border-brand-red transition-colors duration-500" />
-
-                    {/* The "S" and the Red Dot (SVG) */}
-                    <svg
-                        viewBox="0 0 40 40"
-                        className="w-full h-full p-[6px] fill-none"
-                    >
-                        {/* The S */}
-                        <text
-                            x="50%"
-                            y="55%"
-                            textAnchor="middle"
-                            dominantBaseline="middle"
-                            className="fill-white font-heading font-bold text-[22px]"
-                        >
-                            S
-                        </text>
-
-                        {/* The Red Dot */}
-                        <motion.circle
-                            cx="28"
-                            cy="28"
-                            r="3"
-                            className="fill-brand-red"
-                            initial={{ scale: 1 }}
-                            whileHover={{ scale: 1.5 }}
-                            animate={{
-                                opacity: [1, 0.6, 1],
-                            }}
-                            transition={{
-                                opacity: { repeat: Infinity, duration: 2, ease: "easeInOut" }
-                            }}
-                        />
-                    </svg>
-                </div>
-
-            </TransitionLink>
-
-            {/* 2. DESKTOP LINKS */}
-            <nav className="hidden md:flex items-center gap-10">
-                {navLinks.map((link, i) => (
-                    <motion.div
-                        key={link.name}
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.1 * i + 0.5 }}
-                    >
-                        <TransitionLink
-                            href={link.href}
-                            className="text-[10px] uppercase tracking-[0.25em] font-medium text-white/70 hover:text-white transition-colors duration-300"
-                        >
-                            {link.name}
-                        </TransitionLink>
-                    </motion.div>
-                ))}
-
-                <motion.a
-                    href="mailto:saurabhb7678@gmail.com?subject=Project Inquiry"
-                    whileHover={{
-                        scale: 1.05,
-                        backgroundColor: "#FFFFFF",
-                        color: "#000000"
-                    }}
-                    whileTap={{ scale: 0.95 }}
-                    className="ml-4 px-8 py-3 bg-brand-red text-white text-[10px] uppercase font-bold tracking-[0.2em] transition-all duration-500 rounded-full shadow-lg shadow-brand-red/20 border border-brand-red"
-                >
-                    Connect
-                </motion.a>
-            </nav>
-
-            {/* 3. MOBILE TRIGGER */}
-            <button
-                className="md:hidden text-white p-2 z-[110]"
-                onClick={() => setIsOpen(!isOpen)}
+        <>
+            <a
+                href="#main"
+                className="fixed left-4 top-4 z-[200] -translate-y-24 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-card transition-transform focus:translate-y-0"
             >
-                {isOpen ? <X size={28} /> : <Menu size={28} />}
-            </button>
+                Skip to content
+            </a>
 
-            {/* MOBILE OVERLAY */}
-            {/* MOBILE OVERLAY */}
-            <AnimatePresence>
-                {isOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, y: "-100%" }} // Slide from top for a cleaner feel
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: "-100%" }}
-                        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            <header
+                data-hidden={hidden && !open}
+                className="fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-[translate] duration-500 ease-paper data-[hidden=true]:-translate-y-[calc(100%+72px)] md:px-6 md:pt-4"
+            >
+                <div
+                    className={`mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-[14px] bg-card py-2 pl-2 pr-2 transition-shadow duration-500 [background-image:var(--grain)] md:pl-3 ${scrolled ? "shadow-[var(--shadow-lift)]" : "shadow-[var(--shadow-paper)]"}`}
+                >
+                    <Link href="/" className="group flex items-center gap-3 rounded-full" aria-label={`${site.name} — home`} onClick={closeMenu}>
+                        <LogoStamp />
+                        <span className="hidden font-display text-lg font-semibold tracking-tight sm:block">
+                            Saurabh<span className="text-tomato">.</span>
+                        </span>
+                    </Link>
 
-                        className="fixed inset-0 bg-brand-black z-[999] flex flex-col px-6 py-24 md:hidden"
-                    >
-                        {/* Close Button Area */}
-                        <div className="flex justify-end mb-12">
-                            <button
-                                onClick={() => setIsOpen(false)}
-                                className="text-white p-2 border border-white/10 rounded-full"
+                    <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+                        {navLinks.map((link) => (
+                            <Link
+                                key={link.name}
+                                href={link.href}
+                                className="squiggle-link text-[0.95rem]"
+                                aria-current={isActive(link.href) ? "page" : undefined}
                             >
-                                <X size={24} />
-                            </button>
-                        </div>
+                                {link.name}
+                            </Link>
+                        ))}
+                    </nav>
 
-                        {/* Nav Links - Large and Bold */}
-                        <nav className="flex flex-col gap-8">
-                            {navLinks.map((link, i) => (
-                                <motion.div
-                                    key={link.name}
-                                    initial={{ opacity: 0, x: -20 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    transition={{ delay: 0.2 + i * 0.1 }}
-                                >
-                                    <TransitionLink
-                                        href={link.href}
-                                        onClick={() => setIsOpen(false)}
-                                        className="text-5xl font-heading font-bold text-white uppercase tracking-tighter hover:text-brand-red transition-colors"
-                                    >
-                                        {link.name}<span className="text-brand-red">.</span>
-                                    </TransitionLink>
-                                </motion.div>
-                            ))}
-                        </nav>
+                    <div className="flex items-center gap-2">
+                        <a href={mail} className="btn-stamp hidden md:inline-flex">
+                            Connect
+                            <svg width="12" height="12" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                                <path d="M3 12 12 3M5 3h7v7" />
+                            </svg>
+                        </a>
+                        <button
+                            type="button"
+                            className="grid h-11 w-11 place-items-center rounded-full border-2 border-ink md:hidden"
+                            aria-expanded={open}
+                            aria-controls="mobile-menu"
+                            aria-label={open ? "Close menu" : "Open menu"}
+                            onClick={() => (open ? closeMenu() : setOpen(true))}
+                        >
+                            <span aria-hidden="true" className="relative block h-3 w-5">
+                                <span className={`absolute left-0 h-[2px] w-full rounded bg-ink transition-[top,rotate] duration-300 ${open ? "top-1/2 rotate-45" : "top-0"}`} />
+                                <span className={`absolute left-0 h-[2px] w-full rounded bg-ink transition-[top,rotate] duration-300 ${open ? "top-1/2 -rotate-45" : "top-full"}`} />
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </header>
 
-                        {/* Mobile Footer Info */}
-                        <div className="mt-auto">
-                            <p className="font-mono text-[10px] text-white/40 uppercase tracking-widest">
-                                Available for freelance projects 2026
-                            </p>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </motion.header>
+            {/* Mobile menu: a sheet of butter paper that drops down */}
+            <div
+                id="mobile-menu"
+                inert={!open}
+                aria-hidden={!open}
+                className={`sheet fixed inset-x-0 top-0 z-40 flex h-[88svh] flex-col px-6 pb-10 pt-28 transition-[translate] duration-700 ease-paper md:hidden ${open ? "translate-y-0" : "-translate-y-[118%]"}`}
+                style={{ "--sheet": "var(--color-butter)" } as CSSProperties}
+            >
+                <TornEdge side="bottom" seed={21} />
+                <nav aria-label="Mobile" className="flex flex-col gap-2">
+                    {navLinks.map((link, i) => (
+                        <Link
+                            key={link.name}
+                            href={link.href}
+                            onClick={closeMenu}
+                            className="group flex items-baseline gap-4 border-b border-dashed border-ink/25 py-3"
+                        >
+                            <span className="font-mono text-xs text-ink-mute">0{i + 1}</span>
+                            <span className="font-display text-5xl font-semibold tracking-tight transition-colors group-hover:text-tomato-ink">
+                                {link.name}
+                                <span className="text-tomato">.</span>
+                            </span>
+                        </Link>
+                    ))}
+                </nav>
+                <div className="mt-auto flex flex-col gap-5">
+                    <a href={mail} className="btn-stamp w-fit text-base" onClick={closeMenu}>
+                        Connect — {site.email}
+                    </a>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-soft">Available for freelance projects 2026</p>
+                </div>
+            </div>
+        </>
     );
 }

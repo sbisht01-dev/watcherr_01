@@ -1,58 +1,44 @@
-"use client"; // Important: Since it's inside your Animated Layout
+import type { CSSProperties } from "react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { PaperPlane } from "@/components/paper/Doodles";
 
-import React from 'react';
-import TransitionLink from "@/components/TransitionLink";
-import { motion } from "framer-motion";
+export const metadata: Metadata = {
+    title: "Page not found",
+    robots: { index: false, follow: true },
+};
 
-// 1. MUST BE DEFAULT EXPORT
 export default function NotFound() {
     return (
-        <main className="relative h-screen w-full flex flex-col items-center justify-center bg-brand-black text-white px-6 overflow-hidden">
-            
-            {/* Background Decorative Text */}
-            <div className="absolute inset-0 flex items-center justify-center opacity-[0.03] select-none pointer-events-none">
-                <h2 className="text-[30vw] font-heading font-bold uppercase leading-none">
-                    Lost
-                </h2>
-            </div>
+        <main className="relative flex min-h-[100svh] items-center justify-center overflow-hidden px-6 pb-20 pt-32">
+            <p aria-hidden="true" className="emboss pointer-events-none absolute inset-0 grid select-none place-items-center font-display text-[32vw] font-black leading-none opacity-60">
+                Lost
+            </p>
 
-            <div className="relative z-10 text-center">
-                <motion.h1 
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="font-heading text-8xl md:text-[12vw] uppercase tracking-tighter leading-none"
-                >
-                    404<span className="text-brand-red">.</span>
-                </motion.h1>
+            <div className="relative text-center">
+                <div className="enter-place mx-auto w-fit">
+                    <div className="sticky-note px-10 py-8 md:px-16 md:py-12" style={{ "--tilt": "-3deg", "--note": "var(--color-butter)" } as CSSProperties}>
+                        <span aria-hidden="true" className="tape -top-3 left-1/2 -translate-x-1/2 rotate-2" style={{ "--tape": "var(--color-sky)" } as CSSProperties} />
+                        <h1 className="font-display text-[clamp(5rem,18vw,11rem)] font-semibold leading-none tracking-[-0.05em]">
+                            404<span className="text-tomato">.</span>
+                        </h1>
+                    </div>
+                </div>
 
-                <motion.p 
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.2 }}
-                    className="font-mono text-[10px] md:text-xs uppercase tracking-[0.5em] text-white/40 mt-4 mb-12"
-                >
+                <PaperPlane className="bob mx-auto mt-10 h-12 w-16" />
+
+                <p className="enter mt-6 font-mono text-xs uppercase tracking-[0.3em] text-ink-soft" style={{ "--d": "0.2s" } as CSSProperties}>
                     The page you requested has drifted into the void.
-                </motion.p>
+                </p>
 
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.4 }}
-                >
-                    <TransitionLink 
-                        href="/" 
-                        className="group inline-flex items-center gap-6 border border-white/10 rounded-full pl-8 pr-3 py-3 hover:border-brand-red transition-all duration-500 bg-white/5 backdrop-blur-sm"
-                    >
-                        <span className="font-heading text-[10px] uppercase tracking-widest text-white">
-                            Return to Reality
-                        </span>
-                        <div className="w-10 h-10 rounded-full bg-brand-red flex items-center justify-center group-hover:rotate-90 transition-transform duration-500">
-                             <svg width="12" height="12" viewBox="0 0 15 15" fill="none" className="stroke-white">
-                                <path d="M1 7.5H14M14 7.5L8 1.5M14 7.5L8 13.5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                             </svg>
-                        </div>
-                    </TransitionLink>
-                </motion.div>
+                <Link href="/" className="btn-ink enter mt-10" style={{ "--d": "0.35s" } as CSSProperties}>
+                    Return to Reality
+                    <span className="btn-dot" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M1 7.5h13M14 7.5 8 1.5M14 7.5l-6 6" />
+                        </svg>
+                    </span>
+                </Link>
             </div>
         </main>
     );

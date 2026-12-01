@@ -1,20 +1,22 @@
-import Navbar from "@/components/navigation/Navbar";
-import Hero from "@/components/Hero";
-import WorkGrid from "@/components/workgrid";
-import Services from "@/components/services";
-import About from "@/components/about";
-import Footer from "@/components/navigation/Footer";
-import CareerRoadmap from "@/components/CareerTimeline";
+import Hero from "@/components/sections/Hero";
+import WorkGrid from "@/components/sections/WorkGrid";
+import Services from "@/components/sections/Services";
+import About from "@/components/sections/About";
+import CareerTimeline from "@/components/sections/CareerTimeline";
+import { JsonLd, homeSchema } from "@/components/seo/JsonLd";
+import { pageMetadata } from "@/lib/metadata";
+
+export const metadata = pageMetadata({ path: "/" });
+
 export default function Home() {
-  return (
-    <main className="relative">
-      <Navbar />
-      <Hero />
-      <WorkGrid />
-      <Services />
-      <About />
-      <CareerRoadmap />
-      <Footer />
-    </main>
-  );
+    return (
+        <main>
+            <JsonLd data={homeSchema()} />
+            <Hero />
+            <WorkGrid />
+            <Services />
+            <About />
+            <CareerTimeline />
+        </main>
+    );
 }
